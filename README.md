@@ -1,6 +1,6 @@
 # Gemboy, a Game Boy emulator written in Ruby
 
-[![coverage report](https://gitlab.com/abk/emu-gb/badges/main/coverage.svg)](https://gitlab.com/abk/emu-gb/-/jobs/artifacts/main/file/coverage/index.html?job=test)
+[![CI](https://github.com/kaderate/gemboy/actions/workflows/ci.yml/badge.svg)](https://github.com/kaderate/gemboy/actions/workflows/ci.yml)
 
 Gemboy is a Game Boy emulator written in Ruby, covering both the DMG-01 (original model) and
 the Game Boy Color. It runs `.gb` and `.gbc` ROMs: SM83 CPU, memory banking, scanline-accurate
@@ -18,14 +18,14 @@ Because C was too reasonable.
 
 - **Models**: DMG-01 and Game Boy Color, picked from the cartridge header (`--cgb` forces color on a dual-compatible ROM)
 - **CPU**: full SM83 instruction set, interrupts, `HALT`/`STOP`, per-instruction cycle counts, CGB double speed (`KEY1`)
-- **Cartridges**: ROM only, MBC1, MBC3 and MBC5, with `.sav` persistence for battery-backed games
+- **Cartridges**: ROM only, MBC1, MBC2, MBC3 and MBC5, with `.sav` persistence for battery-backed games
 - **Real time clock**: MBC3 clock driven by emulated cycles, catching up the powered-off delay from the `.sav` timestamp
 - **Graphics**: background, window and sprites, dot-level rendering with the real PPU mode cycle; in CGB, the two VRAM banks, per-tile attributes, the 8+8 RGB555 palettes and GDMA/HDMA transfers
 - **Sound**: the four channels, stereo panning and master volume
 - **Input**: the eight buttons, mapped to the keyboard (no gamepad support yet)
 - **Save states**: nine slots per ROM, saved and restored from the keyboard, a few KB each
 - **Debug Web UI**: optional web UI showing the PPU and APU internals, activated with `--debug-server`
-- **Accuracy**: passes Blargg's `cpu_instrs` suite and `dmg-acid2` (pixel-level check)
+- **Accuracy**: passes Blargg's `cpu_instrs` suite, `dmg-acid2` and `cgb-acid2` (pixel-level checks), all three enforced in CI
 
 ## Prerequisites
 
@@ -110,7 +110,7 @@ It costs nothing when the flag is absent (no probe instantiated).
 
 ```bash
 bundle exec rspec                                          # test suite
-bundle exec rspec --tag accuracy                           # reference ROMs, kept out of the default run (~40s)
+bundle exec rspec --tag accuracy                           # reference ROMs, kept out of the default run (~35s)
 bundle exec rubocop                                        # linter
 ruby test_roms/run_test.rb <rom.gb> <out.png>              # one test ROM, headless + screenshot
 ruby test_roms/run_all.rb                                  # HTML report over every suite

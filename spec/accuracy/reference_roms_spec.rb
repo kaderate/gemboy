@@ -3,7 +3,7 @@
 require 'fileutils'
 require_relative '../../test_roms/support/rom_test_runner'
 
-# Locks the two reference results the emulator already reaches. run_all.rb grades every suite but
+# Locks the reference results the emulator already reaches. run_all.rb grades every suite but
 # always exits 0, so without this nothing fails when an accuracy win silently regresses.
 RSpec.describe 'reference ROMs', :accuracy do
   ROMS_DIR = File.expand_path('../../test_roms', __dir__)
@@ -16,7 +16,7 @@ RSpec.describe 'reference ROMs', :accuracy do
   end
 
   def run_rom(rom, **options)
-    screenshot = File.join(SCREENSHOT_DIR, "#{File.basename(rom, '.gb')}.png")
+    screenshot = File.join(SCREENSHOT_DIR, "#{File.basename(rom, '.*')}.png")
     RomTestRunner.run(File.join(ROMS_DIR, rom), screenshot, **options)
   end
 
@@ -26,13 +26,15 @@ RSpec.describe 'reference ROMs', :accuracy do
     expect(result.status).to(eq(:passed), "serial output: #{result.serial.inspect}")
   end
 
-  # dmg-acid2 draws one static frame then loops on vblank forever, so 3s of emulated time is
-  # plenty; its verdict is the framebuffer, not the serial port.
-  it 'renders dmg-acid2 pixel for pixel' do
-    result = run_rom('dmg-acid2.gb',
-                     max_t_cycles: 3 * CPU::T_CYCLES_PER_SECOND,
-                     reference_path: File.join(ROMS_DIR, 'expected', 'dmg-acid2.png'))
+  # The acid2 ROMs draw one static frame then loop on vblank forever, so 3s of emulated time is
+  # plenty; their verdict is the framebuffer, not the serial port.
+  { 'dmg-acid2' => 'dmg-acid2.gb', 'cgb-acid2' => 'cgb-acid2.gbc' }.each do |name, rom|
+    it "renders #{name} pixel for pixel" do
+      result = run_rom(rom,
+                       max_t_cycles: 3 * CPU::T_CYCLES_PER_SECOND,
+                       reference_path: File.join(ROMS_DIR, 'expected', "#{name}.png"))
 
-    expect(result.mismatch).to(eq(0), "#{result.mismatch} pixels off the reference, see #{result.screenshot}")
+      expect(result.mismatch).to(eq(0), "#{result.mismatch} pixels off the reference, see #{result.screenshot}")
+    end
   end
 end

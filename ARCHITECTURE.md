@@ -122,6 +122,7 @@ a neutral state and is what the specs use.
 |---|---|---|
 | ROM only | `NullMBC` | External RAM enabled from the start when present, since no enable sequence exists |
 | MBC1 | `MBC1` | 5-bit bank register, 2-bit secondary register, simple/advanced banking modes, bank-0 quirk |
+| MBC2 | `MBC2` | 4-bit bank register, bit 8 of the address picks RAM enable or bank select, 512×4-bit built-in RAM |
 | MBC3 | `MBC3` | 7-bit bank register plus a real time clock (latching, day counter, halt flag) |
 | MBC5 | `MBC5` | 9-bit bank register split across two ranges, no bank-0 quirk |
 
